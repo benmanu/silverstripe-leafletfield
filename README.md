@@ -16,9 +16,9 @@ Import the field
 
 Create a text database field to store the geojson value.
 
-    public static $db = array(
+    private static $db = [
         'Geometry' => 'Text',
-    );
+    ];
 
 Create a LeafletField, passing through the object that you want to store the value against.
 
@@ -52,29 +52,29 @@ Define default field options through config.
 Define custom options for individual field instances (overrides defaults).
 
     $field->setLimit(1); // Limit the amount of objects the field can contain.
-    $field->setMapOptions(array(
-        'center' => array(
+    $field->setMapOptions([
+        'center' => [
             'latitude' => '-40.866119',
             'longitude' => '174.143780'
-        ),
+        ],
         'zoom' => 5
-    ));
-    $field->setDrawOptions(array(
-        'polyline' => array(
-            'shapeOptions' => array(
+    ]);
+    $field->setDrawOptions([
+        'polyline' => [
+            'shapeOptions' => [
                 'color' => '#269634'
-            )
-        ),
-        'polygon' => array(
+            ]
+        ],
+        'polygon' => [
             'allowIntersection' => false,
-            'drawError' => array(
+            'drawError' => [
                 'color' => '#b00b00',
                 'timeout' => 1000
-            )
-        ),
+            ]
+        ],
         'rectangle' => false,
         'circle' => false
-    ));
+    ]);
 
 The draw options are set using the same structure as [Leaflet.draw options](https://github.com/Leaflet/Leaflet.draw#drawoptions).
 
@@ -85,7 +85,7 @@ The draw options are set using the same structure as [Leaflet.draw options](http
 
 ## Requirements
 
-* SilverStripe 4.0
+* SilverStripe ^4 | ^5
 
 ## Project Links
 * [GitHub Project Page](https://github.com/benmanu/silverstripe-leafletfield)

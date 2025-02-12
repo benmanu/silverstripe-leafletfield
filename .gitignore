@@ -1,0 +1,6 @@
+.graphql-generated/
+/app
+/public
+/vendor
+.phpunit.result.cache
+composer.lock
