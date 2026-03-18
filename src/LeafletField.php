@@ -2,7 +2,6 @@
 
 namespace BenManu\LeafletField;
 
-use SilverStripe\Core\Convert;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\HiddenField;
@@ -12,18 +11,19 @@ use SilverStripe\View\Requirements;
 
 class LeafletField extends FormField
 {
-
     protected $data;
 
     /**
+     * @var array
      * @config
      */
-    private static $map_options = array();
+    private static $map_options = [];
 
     /**
+     * @var array
      * @config
      */
-    private static $draw_options = array();
+    private static $draw_options = [];
 
     /**
      * @var FormField
@@ -33,17 +33,17 @@ class LeafletField extends FormField
     /**
      * @var array
      */
-    protected $options = array();
+    protected $options = [];
 
     /**
      * @var array
      */
-    protected $geoJsonlayers = array();
+    protected $geoJsonlayers = [];
 
     /**
      * @var array
      */
-    protected $geoJsonlayersStyle = array();
+    protected $geoJsonlayersStyle = [];
 
     /**
      * @param string $name The name of the field
@@ -54,10 +54,10 @@ class LeafletField extends FormField
         $this->data = $data;
 
         // setup the option defaults
-        $this->options = array(
+        $this->options = [
             'map' => $this->config()->map_options,
             'draw' => $this->config()->draw_options
-        );
+        ];
 
         $this->setupChildren($name);
 
@@ -66,6 +66,7 @@ class LeafletField extends FormField
 
     /**
      * Set up child hidden fields.
+     * @param string $name
      * @return FieldList
      */
     public function setupChildren($name)
@@ -83,7 +84,7 @@ class LeafletField extends FormField
         return $this->children;
     }
 
-    public function Field($properties = array())
+    public function Field($properties = [])
     {
         // set the html js attributes
         $this->setAttribute('data-map-options', $this->getMapOptionsJS());
@@ -99,17 +100,26 @@ class LeafletField extends FormField
 
     protected function requireDependencies()
     {
-        Requirements::javascript('//cdnjs.cloudflare.com/ajax/libs/leaflet/1.0.3/leaflet.js');
-        Requirements::javascript('//cdnjs.cloudflare.com/ajax/libs/leaflet.draw/0.4.9/leaflet.draw.js');
-        Requirements::javascript('benmanu/silverstripe-leafletfield:client/javascript/LeafletField.js');
-        Requirements::css('//cdnjs.cloudflare.com/ajax/libs/leaflet/1.0.3/leaflet.css');
-        Requirements::css('//cdnjs.cloudflare.com/ajax/libs/leaflet.draw/0.4.9/leaflet.draw.css');
-        Requirements::css('benmanu/silverstripe-leafletfield:client/css/LeafletField.css');
+        $requirements = [
+            'javascript' => [
+                '//cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.4/leaflet.js',
+                '//cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js',
+                'benmanu/silverstripe-leafletfield:client/javascript/LeafletField.js',
+            ],
+            'css' => [
+                '//cdnjs.cloudflare.com/ajax/libs/leaflet/1.3.4/leaflet.css',
+                '//cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css',
+                'benmanu/silverstripe-leafletfield:client/css/LeafletField.css',
+            ],
+        ];
+        $this->extend('updateRequirements', $requirements);
+        foreach ($requirements as $type => $files) {
+            foreach ($files as $file) {
+                Requirements::$type($file);
+            }
+        }
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function setValue($value, $data = null)
     {
         if (is_array($value) && isset($value['Geometry'])) {
@@ -121,9 +131,6 @@ class LeafletField extends FormField
         return $this;
     }
 
-    /**
-     * {@inheritdoc}
-     */
     public function saveInto(DataObjectInterface $record)
     {
         if ($this->name) {
@@ -150,7 +157,7 @@ class LeafletField extends FormField
 
     /**
      * Return the L.map options.
-     * @return Array
+     * @return array
      */
     public function getMapOptions()
     {
@@ -159,25 +166,25 @@ class LeafletField extends FormField
 
     /**
      * Return the map options as a json string.
-     * @return String
+     * @return string
      */
     public function getMapOptionsJS()
     {
-        return Convert::array2json($this->getMapOptions());
+        return json_encode($this->getMapOptions());
     }
 
     /**
      * Set the map options, will override the config defaults.
      * @param array $options
      */
-    public function setMapOptions($options = array())
+    public function setMapOptions($options = [])
     {
         $this->options['map'] = array_merge($this->options['map'], $options);
     }
 
     /**
      * Return the L.Control.Draw options.
-     * @return Array
+     * @return array
      */
     public function getDrawOptions()
     {
@@ -186,54 +193,54 @@ class LeafletField extends FormField
 
     /**
      * Return the draw options as a json string.
-     * @return String
+     * @return string
      */
     public function getDrawOptionsJS()
     {
-        return Convert::array2json($this->getDrawOptions());
+        return json_encode($this->getDrawOptions());
     }
 
     /**
      * Return additional geoJsonlayers to display on the map.
-     * @return String
+     * @return string
      */
     public function getGeoJsonlayersJS()
     {
-        return Convert::array2json($this->geoJsonlayers);
+        return json_encode($this->geoJsonlayers);
     }
 
     /**
      * Return additional geoJsonlayers style to display on the map.
-     * @return String
+     * @return string
      */
     public function getGeoJsonlayersStyleJS()
     {
-        return Convert::array2json($this->geoJsonlayersStyle);
+        return json_encode($this->geoJsonlayersStyle);
     }
 
     /**
      * Set the draw options, will override the config defaults.
      * @param array $options
      */
-    public function setDrawOptions($options = array())
+    public function setDrawOptions($options = [])
     {
         $this->options['draw'] = array_merge($this->options['draw'], $options);
     }
 
     /**
      * Set the limit of layers that can be added
-     * @param Integer $limit
+     * @param int $limit
      */
     public function setLimit($limit)
     {
-        if(is_int($limit)) {
-            $this->setMapOptions(array('layerLimit' => $limit));
+        if (is_int($limit)) {
+            $this->setMapOptions(['layerLimit' => $limit]);
         }
     }
 
     /**
      * Set the additional geoJson layers (readonly)
-     * @param Array $geoJsonlayers
+     * @param array $geoJsonlayers
      */
     public function setGeoJsonLayers($geoJsonlayers)
     {
@@ -242,7 +249,7 @@ class LeafletField extends FormField
 
     /**
      * Set the additional geoJson layers style (readonly)
-     * @param Array $geoJsonlayersStyle
+     * @param array $geoJsonlayersStyle
      */
     public function setGeoJsonLayersStyle($geoJsonlayersStyle)
     {
